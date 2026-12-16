@@ -2,6 +2,7 @@
 
 import { create } from "zustand";
 import { bracketFor, stageForOverdueDays } from "./ageing";
+import { generateDraftCampaigns } from "./campaigns";
 import { buildMockData, DEFAULT_SETTINGS } from "./mock-data";
 import type {
   ActivityLogEntry,
@@ -174,5 +175,14 @@ export const usePayflowStore = create<PayflowState>((set, get) => ({
   },
 
   importData: (companies, vouchers, summary) =>
-    set(() => ({ companies, vouchers, lastImport: summary })),
+    set((s) => ({
+      companies,
+      vouchers,
+      lastImport: summary,
+      // Fresh data means nothing has been sent yet for it — the old seed
+      // demo's campaigns/history belong to companies that may no longer
+      // exist, so they're replaced rather than left stale and orphaned.
+      campaigns: generateDraftCampaigns(companies, vouchers, s.templates, s.settings.reportingDate),
+      history: [],
+    })),
 }));
